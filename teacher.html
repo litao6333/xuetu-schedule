@@ -22,6 +22,8 @@
       --crimson-bg: #FEF2F2;
       --amber: #D97706;
       --amber-bg: #FFFBEB;
+      --purple: #6D28D9;
+      --purple-bg: #F5F3FF;
     }
 
     * {
@@ -203,8 +205,8 @@
     }
 
     .trans-score-pill {
-      background: #F5F3FF;
-      color: #6D28D9;
+      background: var(--purple-bg);
+      color: var(--purple);
       font-size: 11px;
       font-weight: 700;
       padding: 2px 7px;
@@ -258,6 +260,21 @@
 
     .btn-save-sm:hover {
       background: #D1FAE5;
+    }
+
+    .btn-regrade-sm {
+      background: var(--purple-bg);
+      color: var(--purple);
+      border: 1px solid #DDD6FE;
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-regrade-sm:hover {
+      background: #EDE9FE;
     }
 
     .btn-danger-sm {
@@ -381,30 +398,31 @@
     .sr-score-bar {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: #FFFFFF;
       border: 1px solid #CBD5E1;
       padding: 3px 8px;
       border-radius: 7px;
       font-size: 12px;
+      flex-wrap: wrap;
     }
 
     .sr-score-input {
-      width: 54px;
-      padding: 2px 5px;
+      width: 52px;
+      padding: 2px 4px;
       border: 1.5px solid #93C5FD;
       border-radius: 5px;
       font-size: 12.5px;
       font-weight: 800;
-      color: #6D28D9;
+      color: var(--purple);
       text-align: center;
       outline: none;
     }
 
     .sr-score-quick {
-      background: #F5F3FF;
+      background: var(--purple-bg);
       border: 1px solid #DDD6FE;
-      color: #6D28D9;
+      color: var(--purple);
       font-size: 11px;
       font-weight: 700;
       padding: 2px 6px;
@@ -414,6 +432,28 @@
 
     .sr-score-quick:hover {
       background: #EDE9FE;
+    }
+
+    .auto-diag-strip {
+      margin: 6px 0 2px;
+      padding: 6px 10px;
+      background: #F5F3FF;
+      border: 1px dashed #C4B5FD;
+      border-radius: 6px;
+      font-size: 11.5px;
+      color: #5B21B6;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .auto-tag-badge {
+      font-weight: 800;
+      background: #EDE9FE;
+      padding: 1px 6px;
+      border-radius: 4px;
     }
 
     .sr-line {
@@ -648,6 +688,55 @@
     { label: "+ 后置定语顺译", text: "遇到较长的介词短语或分词后置定语，直接切开按英文语序顺译，不要倒装硬凑。" }
   ];
 
+  // 中文近义词/采分点等价映射库，提升纯前端语义预判分准确率
+  const SEMANTIC_SYNONYM_GROUPS = [
+    ["观察", "观测", "发现", "察觉", "看到"],
+    ["谨慎", "小心", "慎重", "审慎"],
+    ["欢迎", "接纳", "认可", "接受"],
+    ["慈善", "公益", "善举", "好事", "有益的事业"],
+    ["逐利", "追逐利润", "盈利", "谋利", "商业利益"],
+    ["口袋", "腰包", "囊中"],
+    ["源于", "起因于", "来自", "由", "源自", "归因于"],
+    ["幼年", "年幼", "年少", "小", "年轻"],
+    ["黑鳍鲨", "鲨鱼"],
+    ["风暴", "暴风雨", "飓风", "恶劣天气"],
+    ["植根于", "根源于", "源自", "扎根于", "源于"],
+    ["童年", "幼年", "儿时", "小时候"],
+    ["经历", "经验", "体验"],
+    ["概念", "认知", "观念", "理解"],
+    ["环境", "周围环境", "周边世界", "外界"],
+    ["塑造", "形成", "影响", "决定"],
+    ["研究", "科研", "调查"],
+    ["助手", "助理", "协助者"],
+    ["不知情", "不知道", "不了解", "未察觉", "不晓得"],
+    ["假设", "假说", "猜想", "设想"],
+    ["递给", "交给", "提供", "给"],
+    ["热咖啡", "咖啡"],
+    ["冷饮", "冰饮", "凉饮"],
+    ["填写", "填", "完成"],
+    ["表格", "问卷", "单子", "调查表"],
+    ["也许", "或许", "可能", "大概"],
+    ["促进", "增进", "推动", "加深", "建立"],
+    ["友谊", "友情", "友好关系", "交情"],
+    ["居住", "生活", "住"],
+    ["最初", "原本", "本来", "起初", "原籍"],
+    ["原因", "理由", "缘故"],
+    ["花费", "花", "消费", "支出"],
+    ["食物", "食品", "饮食", "吃的"],
+    ["每年", "一年", "年度"],
+    ["五倍", "5倍"],
+    ["不是", "并非", "而不是", "并不"],
+    ["没有", "未", "不"]
+  ];
+
+  const CN_STOP_WORDS = new Set([
+    "的", "了", "着", "过", "地", "得", "在", "是", "有", "和", "与", "及",
+    "或", "而", "但", "却", "就", "都", "也", "还", "很", "太", "更", "最",
+    "一个", "一种", "这个", "那个", "这些", "那些", "他们", "它们", "我们", "你们",
+    "自己", "什么", "怎么", "如何", "因为", "所以", "如果", "虽然", "但是",
+    "即", "于", "之", "其", "中", "上", "下", "里", "内", "外", "时", "后", "前"
+  ]);
+
   let allRecords = [];
   let expandedIds = new Set();
   let pendingDeleteIndex = -1;
@@ -668,6 +757,166 @@
     if (isNaN(d.getTime())) return isoStr;
     const pad = n => String(n).padStart(2, "0");
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  // 纯前端零配置语义自动预判分引擎
+  function autoGradeTranslation(item) {
+    const stuArr = Array.isArray(item.studentTrans) ? item.studentTrans : [];
+    const stuRaw = stuArr.join(" ").trim();
+    const cleanStu = stuRaw.replace(/[\/／\s，。、；：！？""''（）()【】\[\]\.\,\-\…]/g, "");
+
+    if (!cleanStu || cleanStu === "未填写") {
+      return { score: 0, note: "未填写译文，自动计 0 分" };
+    }
+
+    // 统计“不会 / 跳过 / 不知道”占位词占比
+    const skipMatches = stuRaw.match(/(不会|不知道|不懂|跳过|略|无|不清楚|\?\?\?)/g) || [];
+    const validChunks = stuArr.filter(s => {
+      const t = String(s || "").trim();
+      return t && !/^(不会|不知道|不懂|跳过|略|无|不清楚|\.+|\?+)$/.test(t);
+    });
+
+    if (validChunks.length === 0) {
+      return { score: 0, note: "全句均标为“不会/跳过”，自动计 0 分" };
+    }
+
+    const literal = String(item.literalTrans || "").trim();
+    if (!literal) {
+      const fallbackScore = Math.min(100, Math.round((validChunks.length / Math.max(1, stuArr.length)) * 85));
+      return { score: fallbackScore, note: "无标准参考译文，按有效作答比例估算" };
+    }
+
+    // 1. 提取核心采分点（优先来自 vocab 词义 + 标准直译中的双字/多字实词与数字）
+    const keyPoints = [];
+    const seenPoints = new Set();
+
+    function addKeyPoint(word) {
+      const w = word.trim();
+      if (!w || w.length < 2 || CN_STOP_WORDS.has(w) || seenPoints.has(w)) return;
+      seenPoints.add(w);
+      keyPoints.push(w);
+    }
+
+    // 从高频核心词释义中提取中文关键词
+    (item.vocab || []).forEach(v => {
+      const mean = String(v.mean || "");
+      const parts = mean.split(/[；;，,、\/（）()]/);
+      parts.forEach(p => {
+        const cn = p.replace(/[^一-龥]/g, "");
+        if (cn.length >= 2 && cn.length <= 6) {
+          addKeyPoint(cn);
+        }
+      });
+    });
+
+    // 从标准直译中提取双字及三字实词块、数字年份
+    const litClean = literal.replace(/[\/／，。、；：！？""''（）()【】\[\]]/g, " ");
+    const litSegments = litClean.split(/\s+/).filter(Boolean);
+    litSegments.forEach(seg => {
+      const nums = seg.match(/\d+/g);
+      if (nums) nums.forEach(n => addKeyPoint(n));
+
+      const cnOnly = seg.replace(/[^一-龥]/g, "");
+      if (cnOnly.length >= 2 && cnOnly.length <= 4) {
+        addKeyPoint(cnOnly);
+      } else if (cnOnly.length > 4) {
+        for (let i = 0; i <= cnOnly.length - 2; i += 2) {
+          addKeyPoint(cnOnly.slice(i, i + 2));
+        }
+      }
+    });
+
+    // 匹配函数：支持同义词组与单字重叠
+    function isPointMatched(point, studentText) {
+      if (studentText.includes(point)) return true;
+      for (const group of SEMANTIC_SYNONYM_GROUPS) {
+        const pointInGroup = group.some(g => point.includes(g) || g.includes(point));
+        if (pointInGroup) {
+          if (group.some(g => studentText.includes(g))) return true;
+        }
+      }
+      // 对于3字及以上关键词，任意连续2字命中也算部分匹配
+      if (point.length >= 3) {
+        for (let i = 0; i <= point.length - 2; i++) {
+          const sub = point.slice(i, i + 2);
+          if (!CN_STOP_WORDS.has(sub) && studentText.includes(sub)) return true;
+        }
+      }
+      return false;
+    }
+
+    let matchedCount = 0;
+    const missedList = [];
+    keyPoints.forEach(kp => {
+      if (isPointMatched(kp, cleanStu)) {
+        matchedCount++;
+      } else {
+        missedList.push(kp);
+      }
+    });
+
+    const recallRatio = keyPoints.length > 0 ? (matchedCount / keyPoints.length) : 0.8;
+
+    // 2. 完整度比例（防止只翻译前半句、后半句全写“不会”）
+    const completionRatio = stuArr.length > 0 ? (validChunks.length / stuArr.length) : 1;
+
+    // 3. 否定逻辑检查（标准译文有否定而学生译文完全没有否定词时扣分）
+    const litHasNeg = /(不是|并非|而不是|没有|未|不|无)/.test(literal);
+    const stuHasNeg = /(不是|并非|而不是|没有|未|不|无|别|莫)/.test(cleanStu);
+    const negPenalty = (litHasNeg && !stuHasNeg) ? 15 : 0;
+
+    // 综合得分计算（满分100，按5分或1分取整）
+    let rawScore = (recallRatio * 0.72 + completionRatio * 0.28) * 100 - negPenalty;
+    if (skipMatches.length > 0) {
+      rawScore -= skipMatches.length * 8;
+    }
+
+    // 提升高命中段平滑度（语义命中率 >= 75% 且无漏段时给予合理宽松度）
+    if (recallRatio >= 0.75 && completionRatio === 1 && negPenalty === 0) {
+      rawScore = Math.max(rawScore, 88);
+    }
+
+    const finalScore = Math.max(0, Math.min(100, Math.round(rawScore)));
+
+    const diagParts = [];
+    diagParts.push(`采分点命中 ${matchedCount}/${keyPoints.length}`);
+    if (negPenalty > 0) diagParts.push("疑似漏译否定逻辑");
+    if (skipMatches.length > 0) diagParts.push(`含${skipMatches.length}处“不会/跳过”`);
+    if (missedList.length > 0 && missedList.length <= 4) {
+      diagParts.push(`待核词：${missedList.slice(0, 3).join("、")}`);
+    } else if (missedList.length > 4) {
+      diagParts.push(`待核词：${missedList.slice(0, 3).join("、")}等`);
+    }
+
+    return {
+      score: finalScore,
+      note: diagParts.join(" · ")
+    };
+  }
+
+  function applyAutoGradesToRecord(row, forceOverwrite) {
+    if (!row || !row.detail || !Array.isArray(row.detail.items)) return false;
+    let changed = false;
+    row.detail.items.forEach(it => {
+      const res = autoGradeTranslation(it);
+      it._autoTransDiag = res.note;
+      const hasScore = it.transScore !== undefined && it.transScore !== null && String(it.transScore).trim() !== "";
+      if (forceOverwrite || !hasScore) {
+        it.transScore = res.score;
+        it._isAutoGraded = true;
+        changed = true;
+      }
+    });
+    return changed;
+  }
+
+  function regradeAllItems(recIdx) {
+    const row = allRecords[recIdx];
+    if (!row || !row.detail) return;
+    delete row.detail.manualTransScore;
+    applyAutoGradesToRecord(row, true);
+    triggerAutoSave(recIdx);
+    renderList();
   }
 
   function getRecordStorageId(row) {
@@ -702,11 +951,14 @@
     records.forEach(row => {
       const key = getRecordStorageId(row);
       const bk = backups[key];
-      if (!bk || !bk.detail) return;
-      const cloudSavedAt = (row.detail && row.detail._teacherSavedAt) || 0;
-      if (bk.savedAt > cloudSavedAt) {
-        row.detail = bk.detail;
+      if (bk && bk.detail) {
+        const cloudSavedAt = (row.detail && row.detail._teacherSavedAt) || 0;
+        if (bk.savedAt > cloudSavedAt) {
+          row.detail = bk.detail;
+        }
       }
+      // 对尚未有译文分数的交卷自动执行零配置语义预判分
+      applyAutoGradesToRecord(row, false);
     });
   }
 
@@ -803,7 +1055,11 @@
       console.error("云端同步失败：", err);
       setStatusText(idx, "⚠️ 已暂存本机（云端同步受阻）", true);
       if (!isSilent) {
-        alert("批改内容已安全保存在当前电脑浏览器中，但同步到云端数据库失败：\n" + err.message + "\n\n如需跨设备永久同步，请在 Supabase SQL Editor 执行：\nGRANT UPDATE ON TABLE public.sentence_submissions TO anon;");
+        alert("批改内容已安全保存在当前电脑浏览器中，但同步到云端数据库失败：
+" + err.message + "
+
+如需跨设备永久同步，请在 Supabase SQL Editor 执行：
+GRANT UPDATE ON TABLE public.sentence_submissions TO anon;");
       }
     }
   }
@@ -863,7 +1119,11 @@
     } catch (err) {
       btn.disabled = false;
       btn.textContent = "确认永久删除";
-      alert("删除失败：\n" + err.message + "\n\n如提示权限不足，请在 Supabase SQL Editor 执行：\nGRANT DELETE ON TABLE public.sentence_submissions TO anon;");
+      alert("删除失败：
+" + err.message + "
+
+如提示权限不足，请在 Supabase SQL Editor 执行：
+GRANT DELETE ON TABLE public.sentence_submissions TO anon;");
     }
   }
 
@@ -910,6 +1170,7 @@
     if (row && row.detail && row.detail.items && row.detail.items[itemIdx]) {
       row.detail.items[itemIdx][field] = value;
       if (field === "transScore") {
+        row.detail.items[itemIdx]._isAutoGraded = false;
         const avgEl = document.getElementById(`transAvgDisplay_${recIdx}`);
         if (avgEl) {
           const avg = computeTranslationSummary(row.detail);
@@ -930,7 +1191,8 @@
     const ta = document.getElementById(`teacherComment_${recIdx}_${itemIdx}`);
     if (!ta) return;
     const cur = ta.value;
-    const next = cur.trim() ? (cur.trimEnd() + "\n" + snippetText) : snippetText;
+    const next = cur.trim() ? (cur.trimEnd() + "
+" + snippetText) : snippetText;
     ta.value = next;
     updateItemField(recIdx, itemIdx, "teacherComment", next);
   }
@@ -963,9 +1225,8 @@
     const detail = row.detail || {};
     if (detail._teacherSavedAt) return true;
     if (detail.overallTeacherNote) return true;
-    if (computeTranslationSummary(detail) !== null) return true;
     const items = detail.items || [];
-    return items.some(it => it.teacherComment && it.teacherComment.trim().length > 0);
+    return items.some(it => (it.teacherComment && it.teacherComment.trim().length > 0) || it._isAutoGraded === false);
   }
 
   function renderList() {
@@ -1010,6 +1271,7 @@
           const st = it.stats || {};
           const stuTrans = (it.studentTrans || []).join(" / ") || "（未填写）";
           const curItemTransScore = it.transScore !== undefined && it.transScore !== null ? it.transScore : "";
+          const autoDiagText = it._autoTransDiag || autoGradeTranslation(it).note;
           const snippetButtonsHtml = QUICK_SNIPPETS.map((sn, sIdx) =>
             `<button type="button" class="snippet-btn" onclick="insertSnippet(${idx}, ${itemIdx}, QUICK_SNIPPETS[${sIdx}].text)">${sn.label}</button>`
           ).join("");
@@ -1036,6 +1298,10 @@
               <div class="sr-line" style="color: #059669;"><strong>标准切分：</strong>${it.standardSentence || ""}</div>
               <div class="sr-line" style="color: #B45309;"><strong>学员直译：</strong>${stuTrans}</div>
 
+              <div class="auto-diag-strip">
+                <span><span class="auto-tag-badge">${it._isAutoGraded ? "🤖 系统语义初筛" : "✏️ 老师已核定"}</span> ${escapeHtml(autoDiagText)}</span>
+              </div>
+
               <div class="sr-edit-group">
                 <div>
                   <label class="sr-edit-label">📖 标准顺句直译（可直接删改）：</label>
@@ -1060,8 +1326,11 @@
         drawerHtml = `
           <div class="sub-detail-drawer">
             <div class="edit-tip-banner">
-              <span>✏️ 打字修改与打分后会自动保存到本机并同步云端，刷新不丢失</span>
-              <span class="save-status-badge" id="saveStatus_${idx}">${reviewed ? "✅ 已有保存记录" : "等待编辑"}</span>
+              <span>🤖 系统已自动预判每句译文得分，你可随时点选微调并同步云端</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <button type="button" class="btn-regrade-sm" onclick="regradeAllItems(${idx})">🔄 重新自动判分</button>
+                <span class="save-status-badge" id="saveStatus_${idx}">${reviewed ? "✅ 已有保存记录" : "🤖 已自动预判分"}</span>
+              </div>
             </div>
 
             <!-- 双轨得分汇总与评级面板 -->
@@ -1072,10 +1341,10 @@
               </div>
               <div class="ds-box">
                 <div class="ds-label">
-                  <span>② 翻译准确度得分</span>
+                  <span>② 翻译准确度得分（自动汇总）</span>
                   <span style="color:#6D28D9;font-weight:800;" id="transAvgDisplay_${idx}">${transSummary !== null ? transSummary + " 分" : "待打分"}</span>
                 </div>
-                <input type="number" class="ds-input" min="0" max="100" placeholder="按下方单句自动算，或直接填总分" value="${escapeHtml(detail.manualTransScore ?? "")}" oninput="updateDetailMeta(${idx}, 'manualTransScore', this.value)" />
+                <input type="number" class="ds-input" min="0" max="100" placeholder="留空则按下方5句平均分，或直接填总分" value="${escapeHtml(detail.manualTransScore ?? "")}" oninput="updateDetailMeta(${idx}, 'manualTransScore', this.value)" />
               </div>
               <div class="ds-box">
                 <div class="ds-label"><span>③ 教研综合评级（可手动调整）</span></div>
@@ -1113,7 +1382,7 @@
             <div class="sub-info-line">交卷时间：${timeLabel} &nbsp;|&nbsp; ${row.summary || ""}</div>
           </div>
           <div class="sub-actions">
-            <button class="btn-outline" onclick="toggleExpand('${rowKey}')">${isExpanded ? "收起明细 ▲" : "展开逐句批改/打分"}</button>
+            <button class="btn-outline" onclick="toggleExpand('${rowKey}')">${isExpanded ? "收起明细 ▲" : "展开逐句批改/微调"}</button>
             <button class="btn-primary-sm" onclick="generatePosterByIndex(${idx})">生成诊断长图</button>
             <button class="btn-danger-sm" onclick="promptDeleteByIndex(${idx})">🗑️ 删除</button>
           </div>
@@ -1163,7 +1432,9 @@
 
   function wrapPlainText(ctx, text, maxWidth, font) {
     ctx.font = font;
-    const paragraphs = String(text || "").split(/\r?\n/);
+    const paragraphs = String(text || "").split(/
+?
+/);
     const lines = [];
     paragraphs.forEach(para => {
       if (para === "") {
