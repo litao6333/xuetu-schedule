@@ -89,7 +89,7 @@
     }
 
     .main-wrap {
-      max-width: 920px;
+      max-width: 940px;
       margin: 22px auto;
       padding: 0 16px 40px;
     }
@@ -202,6 +202,16 @@
       border: 1px solid #A7F3D0;
     }
 
+    .trans-score-pill {
+      background: #F5F3FF;
+      color: #6D28D9;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid #DDD6FE;
+    }
+
     .sub-info-line {
       font-size: 12.5px;
       color: var(--text-sub);
@@ -299,6 +309,56 @@
       border: 1px solid #A7F3D0;
     }
 
+    /* 双轨总分控制面板 */
+    .dual-score-panel {
+      background: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 100%);
+      border: 1.5px solid #BFDBFE;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      align-items: center;
+    }
+
+    .ds-box {
+      background: #FFFFFF;
+      border: 1px solid #DCE6F2;
+      border-radius: 8px;
+      padding: 8px 11px;
+    }
+
+    .ds-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .ds-val-fixed {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--academy-blue);
+    }
+
+    .ds-input, .ds-select {
+      width: 100%;
+      padding: 5px 8px;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--navy-dark);
+      outline: none;
+    }
+
+    .ds-input:focus, .ds-select:focus {
+      border-color: var(--academy-blue);
+    }
+
     .sentence-review-box {
       background: #F8FAFC;
       border: 1px solid #E2E8F0;
@@ -310,9 +370,50 @@
     .sr-head {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
       font-weight: 700;
       margin-bottom: 6px;
       color: var(--navy-dark);
+    }
+
+    .sr-score-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-size: 12px;
+    }
+
+    .sr-score-input {
+      width: 54px;
+      padding: 2px 5px;
+      border: 1.5px solid #93C5FD;
+      border-radius: 5px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #6D28D9;
+      text-align: center;
+      outline: none;
+    }
+
+    .sr-score-quick {
+      background: #F5F3FF;
+      border: 1px solid #DDD6FE;
+      color: #6D28D9;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .sr-score-quick:hover {
+      background: #EDE9FE;
     }
 
     .sr-line {
@@ -335,8 +436,34 @@
       font-size: 11.5px;
       font-weight: 700;
       color: var(--text-sub);
-      margin-bottom: 2px;
-      display: block;
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .quick-snippet-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+
+    .snippet-btn {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      color: #92400E;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .snippet-btn:hover {
+      background: #FEF3C7;
     }
 
     .sr-textarea {
@@ -512,6 +639,14 @@
   const SUPABASE_URL = "https://db.litao1986.ccwu.cc";
   const SUPABASE_ANON_KEY = "sb_publishable_NBhQ-TR8nlGx4A_-VeIYlw_X2IjXc5Z";
   const LOCAL_BACKUP_KEY = "xuetu_teacher_reviews_backup_v1";
+
+  const QUICK_SNIPPETS = [
+    { label: "+ 译文语序精准", text: "虽然切分颗粒度略有不同，但顺句直译非常精准，抓住了句子核心主干！" },
+    { label: "+ 引导词省略", text: "注意此处省略了关系代词引导定语从句，翻译时要先锁定被修饰的名词再顺译。" },
+    { label: "+ 熟词生义", text: "注意此处核心词的语境熟词生义，结合上下文逻辑来理解更自然。" },
+    { label: "+ 主谓之间切一刀", text: "大主语较长时，在主语结束、谓语动词开始前切一刀，思路会清晰很多。" },
+    { label: "+ 后置定语顺译", text: "遇到较长的介词短语或分词后置定语，直接切开按英文语序顺译，不要倒装硬凑。" }
+  ];
 
   let allRecords = [];
   let expandedIds = new Set();
@@ -738,12 +873,81 @@
     renderList();
   }
 
+  function computeTranslationSummary(detail) {
+    if (!detail) return null;
+    if (detail.manualTransScore !== undefined && detail.manualTransScore !== null && String(detail.manualTransScore).trim() !== "") {
+      const n = Number(detail.manualTransScore);
+      if (!isNaN(n)) return Math.max(0, Math.min(100, Math.round(n)));
+    }
+    const items = detail.items || [];
+    const scored = items
+      .map(it => it.transScore)
+      .filter(v => v !== undefined && v !== null && String(v).trim() !== "" && !isNaN(Number(v)))
+      .map(Number);
+    if (scored.length === 0) return null;
+    const sum = scored.reduce((a, b) => a + b, 0);
+    return Math.round(sum / scored.length);
+  }
+
+  function computeRankTitle(detail) {
+    if (detail && detail.customRankTitle && detail.customRankTitle.trim() !== "") {
+      return detail.customRankTitle.trim();
+    }
+    const cutAcc = detail?.avgAccuracy ?? 100;
+    const transAcc = computeTranslationSummary(detail);
+    if (transAcc !== null) {
+      const combined = Math.round((cutAcc + transAcc) / 2);
+      if (transAcc >= 90 && cutAcc < 75) return "译文精准·优秀";
+      if (combined >= 90) return "句法译理双优";
+      if (combined >= 75) return "勤思笃行";
+      return "稳步进阶";
+    }
+    return cutAcc >= 90 ? "句法大师" : cutAcc >= 75 ? "勤思笃行" : "稳步进阶";
+  }
+
   function updateItemField(recIdx, itemIdx, field, value) {
     const row = allRecords[recIdx];
     if (row && row.detail && row.detail.items && row.detail.items[itemIdx]) {
       row.detail.items[itemIdx][field] = value;
+      if (field === "transScore") {
+        const avgEl = document.getElementById(`transAvgDisplay_${recIdx}`);
+        if (avgEl) {
+          const avg = computeTranslationSummary(row.detail);
+          avgEl.textContent = avg !== null ? `${avg} 分` : "待打分";
+        }
+      }
       triggerAutoSave(recIdx);
     }
+  }
+
+  function setItemTransScore(recIdx, itemIdx, scoreVal) {
+    const inp = document.getElementById(`transScore_${recIdx}_${itemIdx}`);
+    if (inp) inp.value = scoreVal;
+    updateItemField(recIdx, itemIdx, "transScore", scoreVal);
+  }
+
+  function insertSnippet(recIdx, itemIdx, snippetText) {
+    const ta = document.getElementById(`teacherComment_${recIdx}_${itemIdx}`);
+    if (!ta) return;
+    const cur = ta.value;
+    const next = cur.trim() ? (cur.trimEnd() + "\n" + snippetText) : snippetText;
+    ta.value = next;
+    updateItemField(recIdx, itemIdx, "teacherComment", next);
+  }
+
+  function updateDetailMeta(recIdx, field, value) {
+    const row = allRecords[recIdx];
+    if (!row) return;
+    if (!row.detail) row.detail = {};
+    row.detail[field] = value;
+    if (field === "manualTransScore") {
+      const avgEl = document.getElementById(`transAvgDisplay_${recIdx}`);
+      if (avgEl) {
+        const avg = computeTranslationSummary(row.detail);
+        avgEl.textContent = avg !== null ? `${avg} 分` : "待打分";
+      }
+    }
+    triggerAutoSave(recIdx);
   }
 
   function updateOverallNote(recIdx, value) {
@@ -759,6 +963,7 @@
     const detail = row.detail || {};
     if (detail._teacherSavedAt) return true;
     if (detail.overallTeacherNote) return true;
+    if (computeTranslationSummary(detail) !== null) return true;
     const items = detail.items || [];
     return items.some(it => it.teacherComment && it.teacherComment.trim().length > 0);
   }
@@ -790,6 +995,8 @@
       const rowKey = String(row.id ?? row.created_at ?? idx);
       const isExpanded = expandedIds.has(rowKey);
       const reviewed = hasCustomReview(row);
+      const transSummary = computeTranslationSummary(detail);
+      const cutAcc = detail.avgAccuracy ?? 100;
       const overallNote = detail.overallTeacherNote !== undefined
         ? detail.overallTeacherNote
         : "红/橙标记处为意群边界薄弱点，请对照标准直译检查译文偏差并朗读三遍。";
@@ -802,13 +1009,28 @@
         const sentencesHtml = items.map((it, itemIdx) => {
           const st = it.stats || {};
           const stuTrans = (it.studentTrans || []).join(" / ") || "（未填写）";
+          const curItemTransScore = it.transScore !== undefined && it.transScore !== null ? it.transScore : "";
+          const snippetButtonsHtml = QUICK_SNIPPETS.map((sn, sIdx) =>
+            `<button type="button" class="snippet-btn" onclick="insertSnippet(${idx}, ${itemIdx}, QUICK_SNIPPETS[${sIdx}].text)">${sn.label}</button>`
+          ).join("");
+
           return `
             <div class="sentence-review-box">
               <div class="sr-head">
                 <span>第 ${it.index} 句 · ${it.source || ""}</span>
-                <span style="color: ${st.missedCount === 0 && st.wrongCount === 0 ? "#059669" : "#D97706"};">
-                  切分准确率 ${st.accuracy ?? 100}%（对${st.correctCount || 0} / 漏${st.missedCount || 0} / 误${st.wrongCount || 0}）
-                </span>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span style="color: ${st.missedCount === 0 && st.wrongCount === 0 ? "#059669" : "#D97706"}; font-size:12px;">
+                    意群切分 ${st.accuracy ?? 100}%（对${st.correctCount || 0}/漏${st.missedCount || 0}/误${st.wrongCount || 0}）
+                  </span>
+                  <div class="sr-score-bar">
+                    <span style="color:#6D28D9;">译文得分:</span>
+                    <input type="number" id="transScore_${idx}_${itemIdx}" class="sr-score-input" min="0" max="100" placeholder="0-100" value="${escapeHtml(curItemTransScore)}" oninput="updateItemField(${idx}, ${itemIdx}, 'transScore', this.value)" />
+                    <button type="button" class="sr-score-quick" onclick="setItemTransScore(${idx}, ${itemIdx}, 100)">100</button>
+                    <button type="button" class="sr-score-quick" onclick="setItemTransScore(${idx}, ${itemIdx}, 85)">85</button>
+                    <button type="button" class="sr-score-quick" onclick="setItemTransScore(${idx}, ${itemIdx}, 70)">70</button>
+                    <button type="button" class="sr-score-quick" onclick="setItemTransScore(${idx}, ${itemIdx}, 50)">50</button>
+                  </div>
+                </div>
               </div>
               <div class="sr-line"><strong>学员切分：</strong>${it.userMarkedSentence || ""}</div>
               <div class="sr-line" style="color: #059669;"><strong>标准切分：</strong>${it.standardSentence || ""}</div>
@@ -824,8 +1046,11 @@
                   <textarea class="sr-textarea" rows="2" oninput="updateItemField(${idx}, ${itemIdx}, 'grammarNote', this.value)">${escapeHtml(it.grammarNote || "")}</textarea>
                 </div>
                 <div>
-                  <label class="sr-edit-label" style="color: #B45309;">👨‍🏫 老师针对性逐句点评（选填，填写后自动高亮显示在长图该题下方）：</label>
-                  <textarea class="sr-textarea teacher-custom" rows="2" placeholder="例如：注意这里的 that 引导的是同位语从句而不是定语从句，翻译时要顺着翻..." oninput="updateItemField(${idx}, ${itemIdx}, 'teacherComment', this.value)">${escapeHtml(it.teacherComment || "")}</textarea>
+                  <div class="sr-edit-label">
+                    <span style="color: #B45309;">👨‍🏫 老师针对性逐句点评（选填，支持回车分段）：</span>
+                  </div>
+                  <div class="quick-snippet-row">${snippetButtonsHtml}</div>
+                  <textarea id="teacherComment_${idx}_${itemIdx}" class="sr-textarea teacher-custom" rows="2" placeholder="点击上方快捷短语或直接输入点评..." oninput="updateItemField(${idx}, ${itemIdx}, 'teacherComment', this.value)">${escapeHtml(it.teacherComment || "")}</textarea>
                 </div>
               </div>
             </div>
@@ -835,9 +1060,36 @@
         drawerHtml = `
           <div class="sub-detail-drawer">
             <div class="edit-tip-banner">
-              <span>✏️ 打字修改后会自动保存到本机并同步云端，刷新不丢失</span>
+              <span>✏️ 打字修改与打分后会自动保存到本机并同步云端，刷新不丢失</span>
               <span class="save-status-badge" id="saveStatus_${idx}">${reviewed ? "✅ 已有保存记录" : "等待编辑"}</span>
             </div>
+
+            <!-- 双轨得分汇总与评级面板 -->
+            <div class="dual-score-panel">
+              <div class="ds-box">
+                <div class="ds-label"><span>① 意群切分得分（自动）</span></div>
+                <div class="ds-val-fixed">${cutAcc}%</div>
+              </div>
+              <div class="ds-box">
+                <div class="ds-label">
+                  <span>② 翻译准确度得分</span>
+                  <span style="color:#6D28D9;font-weight:800;" id="transAvgDisplay_${idx}">${transSummary !== null ? transSummary + " 分" : "待打分"}</span>
+                </div>
+                <input type="number" class="ds-input" min="0" max="100" placeholder="按下方单句自动算，或直接填总分" value="${escapeHtml(detail.manualTransScore ?? "")}" oninput="updateDetailMeta(${idx}, 'manualTransScore', this.value)" />
+              </div>
+              <div class="ds-box">
+                <div class="ds-label"><span>③ 教研综合评级（可手动调整）</span></div>
+                <select class="ds-select" onchange="updateDetailMeta(${idx}, 'customRankTitle', this.value)">
+                  <option value="" ${!detail.customRankTitle ? "selected" : ""}>自动智能评定（${computeRankTitle(detail)}）</option>
+                  <option value="句法译理双优" ${detail.customRankTitle === "句法译理双优" ? "selected" : ""}>句法译理双优</option>
+                  <option value="译文精准·优秀" ${detail.customRankTitle === "译文精准·优秀" ? "selected" : ""}>译文精准·优秀</option>
+                  <option value="勤思笃行" ${detail.customRankTitle === "勤思笃行" ? "selected" : ""}>勤思笃行</option>
+                  <option value="意群待巩固" ${detail.customRankTitle === "意群待巩固" ? "selected" : ""}>意群待巩固</option>
+                  <option value="稳步进阶" ${detail.customRankTitle === "稳步进阶" ? "selected" : ""}>稳步进阶</option>
+                </select>
+              </div>
+            </div>
+
             ${sentencesHtml}
             <div class="note-edit-row">
               <input type="text" class="note-input" id="noteInput_${idx}" value="${escapeHtml(overallNote)}" oninput="updateOverallNote(${idx}, this.value)" placeholder="输入文末名师总评寄语..." />
@@ -855,12 +1107,13 @@
               <span class="stu-name">${row.student_name || "未命名学员"}</span>
               <span class="grade-pill">${row.grade || "未填年级"}</span>
               <span class="code-pill">${row.code_id || "未标注关卡"}</span>
+              ${transSummary !== null ? `<span class="trans-score-pill">译文 ${transSummary}分</span>` : ""}
               ${reviewed ? `<span class="reviewed-pill">✓ 已精批存档</span>` : ""}
             </div>
             <div class="sub-info-line">交卷时间：${timeLabel} &nbsp;|&nbsp; ${row.summary || ""}</div>
           </div>
           <div class="sub-actions">
-            <button class="btn-outline" onclick="toggleExpand('${rowKey}')">${isExpanded ? "收起明细 ▲" : "展开逐句批改/编辑"}</button>
+            <button class="btn-outline" onclick="toggleExpand('${rowKey}')">${isExpanded ? "收起明细 ▲" : "展开逐句批改/打分"}</button>
             <button class="btn-primary-sm" onclick="generatePosterByIndex(${idx})">生成诊断长图</button>
             <button class="btn-danger-sm" onclick="promptDeleteByIndex(${idx})">🗑️ 删除</button>
           </div>
@@ -933,6 +1186,19 @@
     return lines;
   }
 
+  function drawRichTeacherLine(ctx, lineText, startX, y, baseFont, boldFont, baseColor, highlightColor) {
+    const parts = lineText.split(/([A-Za-z][A-Za-z0-9\-']*)/g);
+    let cx = startX;
+    parts.forEach(part => {
+      if (!part) return;
+      const isEng = /^[A-Za-z]/.test(part);
+      ctx.font = isEng ? boldFont : baseFont;
+      ctx.fillStyle = isEng ? highlightColor : baseColor;
+      ctx.fillText(part, cx, y);
+      cx += ctx.measureText(part).width;
+    });
+  }
+
   function buildDiagnosticTokens(words, userCutSet, targetCutSet) {
     const tokens = [];
     words.forEach((word, i) => {
@@ -983,12 +1249,14 @@
     const textMaxW = cardW - innerPad * 2 - 16;
 
     const avgAcc = detail.avgAccuracy ?? 100;
+    const transAvg = computeTranslationSummary(detail);
     const timeStr = detail.durationText || "0秒";
-    const rankTitle = avgAcc >= 90 ? "句法大师" : avgAcc >= 75 ? "勤思笃行" : "稳步进阶";
+    const rankTitle = computeRankTitle(detail);
 
     const fontBody = "500 11.5px -apple-system, PingFang SC, sans-serif";
-    const fontTeacher = "700 11.5px -apple-system, PingFang SC, sans-serif";
-    const lineHPlain = 17;
+    const fontTeacher = "600 11.5px -apple-system, PingFang SC, sans-serif";
+    const fontTeacherBold = "800 11.5px -apple-system, PingFang SC, sans-serif";
+    const lineHPlain = 17.5;
 
     const itemLayouts = items.map(it => {
       const st = it.stats || {};
@@ -1007,11 +1275,11 @@
 
       const tComment = (it.teacherComment || "").trim();
       const teacherLines = tComment
-        ? wrapPlainText(ctx, "👨‍🏫 名师精批点评：" + tComment, textMaxW, fontTeacher)
+        ? wrapPlainText(ctx, "👨‍🏫 名师精批点评：" + tComment, textMaxW - 6, fontTeacher)
         : [];
 
       const teacherExtraH = teacherLines.length > 0
-        ? (teacherLines.length * lineHPlain + 12)
+        ? (teacherLines.length * lineHPlain + 14)
         : 0;
 
       const knowledgeH = 12
@@ -1098,15 +1366,17 @@
     ctx.textAlign = "right";
     ctx.fillText(row.grade || "", W - padX - 14, 133);
 
+    // 四栏双轨核心战报卡
     const statsY = headerH + 14;
     drawRoundedRect(ctx, padX, statsY, cardW, 72, 12);
     ctx.fillStyle = "#FFFFFF";
     ctx.fill();
 
-    const colW = cardW / 3;
+    const colW = cardW / 4;
     const metrics = [
-      { val: `${avgAcc}%`, label: "意群切分准确率", color: "#2C55A0" },
-      { val: timeStr, label: "专注思考总耗时", color: "#0F172A" },
+      { val: `${avgAcc}%`, label: "意群切分得分", color: "#2C55A0" },
+      { val: transAvg !== null ? `${transAvg}分` : "已精批", label: "翻译准确度得分", color: "#6D28D9" },
+      { val: timeStr, label: "思考总耗时", color: "#0F172A" },
       { val: rankTitle, label: "教研综合评级", color: "#B68B4C" }
     ];
 
@@ -1114,14 +1384,15 @@
       const cx = padX + colW * i + colW / 2;
       ctx.textAlign = "center";
       ctx.fillStyle = m.color;
-      ctx.font = "800 19px -apple-system, PingFang SC, sans-serif";
+      const fSize = m.val.length >= 6 ? 14.5 : 17.5;
+      ctx.font = `800 ${fSize}px -apple-system, PingFang SC, sans-serif`;
       ctx.fillText(m.val, cx, statsY + 28);
 
       ctx.fillStyle = "#64748B";
-      ctx.font = "500 11px -apple-system, PingFang SC, sans-serif";
+      ctx.font = "500 10.5px -apple-system, PingFang SC, sans-serif";
       ctx.fillText(m.label, cx, statsY + 52);
 
-      if (i < 2) {
+      if (i < 3) {
         ctx.strokeStyle = "#E2E8F0";
         ctx.beginPath();
         ctx.moveTo(padX + colW * (i + 1), statsY + 16);
@@ -1163,20 +1434,24 @@
       ctx.fillStyle = "#475569";
       ctx.font = "600 11px -apple-system, PingFang SC, sans-serif";
       const src = it.source || "";
-      const shortSource = src.length > 13 ? src.slice(0, 13) + "..." : src;
+      const shortSource = src.length > 11 ? src.slice(0, 11) + ".." : src;
       ctx.fillText(shortSource, padX + 64, curY + 23);
 
-      const badgeW = isPerfect ? 104 : 138;
+      const hasItemTrans = it.transScore !== undefined && it.transScore !== null && String(it.transScore).trim() !== "";
+      const badgeLabel = hasItemTrans
+        ? `切分${st.accuracy ?? 100}% · 译文${it.transScore}分`
+        : (isPerfect
+          ? `✓ 切分100%（对${st.correctCount || 0}）`
+          : `切分${st.accuracy ?? 0}%（对${st.correctCount || 0}/漏${st.missedCount || 0}/误${st.wrongCount || 0}）`);
+
+      ctx.font = "700 10px -apple-system, PingFang SC, sans-serif";
+      const badgeW = Math.min(185, ctx.measureText(badgeLabel).width + 16);
       const badgeX = W - padX - 12 - badgeW;
       drawRoundedRect(ctx, badgeX, curY + 12, badgeW, 22, 5);
       ctx.fillStyle = isPerfect ? "#ECFDF5" : "#FFFBEB";
       ctx.fill();
       ctx.fillStyle = isPerfect ? "#059669" : "#D97706";
-      ctx.font = "700 10.5px -apple-system, PingFang SC, sans-serif";
       ctx.textAlign = "center";
-      const badgeLabel = isPerfect
-        ? `✓ 对${st.correctCount || 0}/漏0/误0`
-        : `对${st.correctCount || 0} · 漏${st.missedCount || 0} · 误${st.wrongCount || 0}`;
       ctx.fillText(badgeLabel, badgeX + badgeW / 2, curY + 23);
 
       let innerY = curY + 46;
@@ -1273,14 +1548,19 @@
       vocabLines.forEach(line => { ctx.fillText(line, padX + 20, ky); ky += lineHPlain; });
 
       if (teacherLines.length > 0) {
-        ky += 6;
-        const boxH = teacherLines.length * lineHPlain + 6;
-        drawRoundedRect(ctx, padX + 16, ky - 11, cardW - 32, boxH, 5);
+        ky += 7;
+        const boxH = teacherLines.length * lineHPlain + 8;
+        drawRoundedRect(ctx, padX + 16, ky - 11, cardW - 32, boxH, 6);
         ctx.fillStyle = "#FEF3C7";
         ctx.fill();
-        ctx.fillStyle = "#92400E";
-        ctx.font = fontTeacher;
-        teacherLines.forEach(line => { ctx.fillText(line, padX + 22, ky); ky += lineHPlain; });
+        ctx.strokeStyle = "#FDE68A";
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+
+        teacherLines.forEach(line => {
+          drawRichTeacherLine(ctx, line, padX + 22, ky, fontTeacher, fontTeacherBold, "#92400E", "#08182B");
+          ky += lineHPlain;
+        });
       }
 
       curY += height + 12;
