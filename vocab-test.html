@@ -402,8 +402,7 @@
 </main>
 
 <canvas id="reportCanvas" class="hidden"></canvas>
-
-  <button type="button" id="adminEntryBtn" onclick="openAdminDashboard()" style="position:fixed;right:16px;bottom:16px;z-index:990;background:#08182B;color:#E2C08D;border:1px solid rgba(226,192,141,0.55);border-radius:999px;padding:9px 15px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(8,24,43,0.28);">
+<button type="button" id="adminEntryBtn" onclick="openAdminDashboard()" style="display:none;position:fixed;right:16px;bottom:16px;z-index:990;background:#08182B;color:#E2C08D;border:1px solid rgba(226,192,141,0.55);border-radius:999px;padding:9px 15px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(8,24,43,0.28);">
     🗂️ 测评后台 (<span id="adminCountBadge">0</span>)
   </button>
 
@@ -829,13 +828,50 @@
     };
   }
 
-  function showResult() {
-    document.getElementById("stepQuiz").classList.add("hidden");
-    document.getElementById("stepResult").classList.remove("hidden");
-    recordStudentSubmission();
-    renderResultView();
-  }
+function showResult() {
+    try {
+      if (typeof recordStudentSubmission === "function") {
+        recordStudentSubmission();
+      }
+    } catch (err) {
+      console.error("提交记录保存提示:", err);
+    }
 
+    const stuName = (typeof studentInfo !== "undefined" && studentInfo && studentInfo.name) ? studentInfo.name : "学员";
+    const stuGrade = (typeof studentInfo !== "undefined" && studentInfo && studentInfo.grade) ? studentInfo.grade : "";
+    const receiptText = `学员：${stuName}${stuGrade ? "（" + stuGrade + "）" : ""} · 作答已提交，等待老师人工改判与手工批注后反馈结果。`;
+
+    const quizEl = document.getElementById("stepQuiz");
+    const resEl = document.getElementById("stepResult");
+    if (quizEl) {
+      quizEl.classList.add("hidden");
+      quizEl.style.display = "none";
+    }
+    if (resEl) {
+      resEl.classList.add("hidden");
+      resEl.style.display = "none";
+    }
+
+    let receiptEl = document.getElementById("stepBlindReceipt");
+    if (!receiptEl) {
+      receiptEl = document.createElement("section");
+      receiptEl.id = "stepBlindReceipt";
+      receiptEl.className = "card";
+      const anchor = document.querySelector("main.container") || document.body;
+      anchor.appendChild(receiptEl);
+    }
+
+    receiptEl.innerHTML = `
+      <div style="background:linear-gradient(135deg,#08182B,#11294D);color:#FFF;border-radius:14px;padding:24px 18px;text-align:center;margin-bottom:16px;border:1px solid rgba(226,192,141,0.35);">
+        <div style="display:inline-block;background:rgba(226,192,141,0.18);color:#E2C08D;border:1px solid rgba(226,192,141,0.45);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800;margin-bottom:10px;">✓ 盲交已提交 · 等待老师批注</div>
+        <div style="font-size:21px;font-weight:900;margin-bottom:8px;">作答已同步至老师后台</div>
+        <div id="blindReceiptInfo" style="font-size:13.5px;color:#E2E8F0;">${receiptText}</div>
+      </div>
+      <button type="button" class="btn-skip" style="width:100%;" onclick="location.reload()">🔄 返回开始下一份作答</button>
+    `;
+    receiptEl.classList.remove("hidden");
+    receiptEl.style.display = "block";
+  }
   function renderResultView() {
     const s = computeSummary();
     document.getElementById("resStuTitle").textContent =
