@@ -3,525 +3,741 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>学途卫士 · 内部教研阅卷与诊断工作台</title>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <title>学途卫士 · 内部教研阅卷与诊断出图工作台</title>
   <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; background: #F1F5F9; color: #0F172A; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif; }
+    :root {
+      --navy-dark: #08182B;
+      --navy-mid: #11294D;
+      --academy-blue: #2C55A0;
+      --gold: #E2C08D;
+      --gold-dark: #B68B4C;
+      --bg-page: #F4F6FA;
+      --card-bg: #FFFFFF;
+      --text-main: #1E293B;
+      --text-sub: #64748B;
+      --border: #E2E8F0;
+      --emerald: #059669;
+      --emerald-bg: #ECFDF5;
+      --crimson: #DC2626;
+      --crimson-bg: #FEF2F2;
+      --amber: #D97706;
+      --amber-bg: #FFFBEB;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .topbar {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-mid) 100%);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 3px 14px rgba(8, 24, 43, 0.22);
+    }
+    .brand-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand-tag {
+      background: var(--gold);
+      color: var(--navy-dark);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 5px;
+    }
+    .brand-title { font-size: 16px; font-weight: 800; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-top {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-top:hover { background: rgba(255, 255, 255, 0.22); }
+    .btn-top-gold {
+      background: var(--gold);
+      color: var(--navy-dark);
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .status-banner {
+      max-width: 1280px;
+      margin: 12px auto 0;
+      padding: 0 16px;
+    }
+    .status-box {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #1E3A8A;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .status-box.err {
+      background: #FEF2F2;
+      border-color: #FECACA;
+      color: #991B1B;
+    }
+    .status-box.ok {
+      background: #ECFDF5;
+      border-color: #A7F3D0;
+      color: #065F46;
+    }
+    .main-grid {
+      max-width: 1280px;
+      margin: 14px auto 40px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy-dark);
+    }
+    .sub-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: #F8FAFC;
+      transition: all 0.15s;
+    }
+    .sub-item:hover { border-color: var(--academy-blue); }
+    .sub-item.active {
+      background: #EFF6FF;
+      border-color: var(--academy-blue);
+      box-shadow: 0 2px 8px rgba(44, 85, 160, 0.12);
+    }
+    .sub-name { font-size: 13.5px; font-weight: 800; color: var(--navy-dark); }
+    .sub-meta { font-size: 11.5px; color: var(--text-sub); margin-top: 2px; }
+    .sub-badge {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 5px;
+      background: #FEF3C7;
+      color: #92400E;
+    }
+    .sub-badge.done { background: #D1FAE5; color: #065F46; }
+    .editor-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .editor-title { font-size: 16px; font-weight: 800; color: var(--navy-dark); }
+    .btn-save {
+      background: linear-gradient(135deg, var(--navy-dark), var(--academy-blue));
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-img {
+      background: linear-gradient(135deg, #E2C08D, #C99E5B);
+      color: var(--navy-dark);
+      border: none;
+      border-radius: 9px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi-card {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .kpi-label { font-size: 11.5px; color: var(--text-sub); font-weight: 700; }
+    .kpi-val { font-size: 18px; font-weight: 900; color: var(--navy-dark); margin-top: 2px; }
+    .comment-box {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .comment-label { font-size: 12.5px; font-weight: 800; color: #92400E; margin-bottom: 6px; }
+    .comment-area {
+      width: 100%;
+      min-height: 68px;
+      border: 1px solid #FCD34D;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      background: #fff;
+      resize: vertical;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 9px 8px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th { background: #F8FAFC; color: var(--navy-dark); font-weight: 800; font-size: 12px; }
+    .pts-btn {
+      padding: 3px 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      border-radius: 6px;
+      border: 1px solid #CBD5E1;
+      background: #fff;
+      color: #334155;
+      cursor: pointer;
+      margin-right: 3px;
+    }
+    .pts-btn.active-0 { background: #DC2626; color: #fff; border-color: #DC2626; }
+    .pts-btn.active-1 { background: #D97706; color: #fff; border-color: #D97706; }
+    .pts-btn.active-2 { background: #059669; color: #fff; border-color: #059669; }
+    .note-input {
+      width: 100%;
+      min-width: 130px;
+      padding: 5px 8px;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      font-size: 12px;
+    }
     .hidden { display: none !important; }
-    .topbar { background: linear-gradient(135deg, #08182B 0%, #11294D 100%); color: #FFF; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-bottom: 2px solid #E2C08D; }
-    .badge-gold { display: inline-block; background: rgba(226,192,141,0.18); color: #E2C08D; border: 1px solid rgba(226,192,141,0.45); border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 800; margin-right: 8px; }
-    .wrap { max-width: 1260px; margin: 20px auto; padding: 0 16px; display: grid; grid-template-columns: 360px 1fr; gap: 16px; align-items: start; }
-    @media (max-width: 960px) { .wrap { grid-template-columns: 1fr; } }
-    .panel { background: #FFFFFF; border-radius: 14px; border: 1px solid #E2E8F0; box-shadow: 0 4px 16px rgba(8,24,43,0.06); overflow: hidden; }
-    .panel-hd { padding: 14px 16px; background: #F8FAFC; border-bottom: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 800; color: #08182B; font-size: 14px; }
-    .btn { border: none; border-radius: 8px; padding: 8px 13px; font-size: 13px; font-weight: 800; cursor: pointer; }
-    .btn-navy { background: #08182B; color: #E2C08D; border: 1px solid rgba(226,192,141,0.45); }
-    .btn-blue { background: #2C55A0; color: #FFF; }
-    .btn-light { background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; }
-    .sub-item { padding: 12px 16px; border-bottom: 1px solid #F1F5F9; cursor: pointer; transition: background 0.15s; }
-    .sub-item:hover { background: #F8FAFC; }
-    .sub-item.active { background: #EFF6FF; border-left: 4px solid #2C55A0; }
-    table.grade-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
-    table.grade-tbl th { background: #08182B; color: #FFF; padding: 9px 8px; text-align: left; position: sticky; top: 0; }
-    table.grade-tbl td { padding: 8px; border-bottom: 1px solid #E2E8F0; vertical-align: middle; }
-    .pts-btn { padding: 3px 8px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFF; cursor: pointer; font-weight: 800; font-size: 12px; margin-right: 3px; }
-    .pts-btn.on { background: #08182B; color: #E2C08D; border-color: #08182B; }
-    input.note-inp { width: 100%; padding: 5px 8px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 12.5px; }
-    textarea.comment-box { width: 100%; min-height: 76px; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 10px; font-size: 13.5px; line-height: 1.6; resize: vertical; font-family: inherit; }
   </style>
 </head>
 <body>
-  <div id="gateOverlay" style="position:fixed;inset:0;background:#08182B;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;">
-    <div style="background:#FFF;border-radius:16px;padding:28px 24px;max-width:380px;width:100%;text-align:center;border:2px solid #E2C08D;">
-      <div class="badge-gold" style="margin-bottom:10px;">学途卫士 · 内部教研端</div>
-      <h2 style="margin:0 0 8px;font-size:20px;color:#08182B;">阅卷批改与诊断工作台</h2>
-      <p style="margin:0 0 16px;font-size:13px;color:#64748B;">请输入内部教研口令进入系统（默认：xtws2026）</p>
-      <input id="gatePwdInput" type="password" placeholder="输入工作台口令" style="width:100%;padding:10px 12px;border:1px solid #CBD5E1;border-radius:8px;font-size:14px;margin-bottom:12px;" onkeydown="if(event.key==='Enter') unlockWork()" />
-      <button type="button" class="btn btn-navy" style="width:100%;padding:10px;" onclick="unlockWork()">验证进入工作台</button>
-      <div id="gateErr" style="color:#DC2626;font-size:12.5px;margin-top:8px;"></div>
-    </div>
+
+<header class="topbar">
+  <div class="brand-left">
+    <span class="brand-tag">学途卫士</span>
+    <span class="brand-title">内部教研阅卷与诊断出图工作台</span>
   </div>
+  <div class="top-actions">
+    <button type="button" class="btn-top" onclick="loadSampleSubmission()">📥 载入测试记录</button>
+    <button type="button" class="btn-top-gold" onclick="fetchCloudSubmissions()">🔄 刷新云端交卷列表</button>
+  </div>
+</header>
 
-  <header class="topbar">
-    <div>
-      <span class="badge-gold">学途卫士</span>
-      <strong style="font-size:16px;">内部教研阅卷与诊断出图工作台（work.xtwsedu.com）</strong>
+<div class="status-banner">
+  <div id="statusBox" class="status-box">
+    <span id="statusText">正在连接云端数据库（vocab_submissions）...</span>
+    <span id="statusCount">已载入 0 份</span>
+  </div>
+</div>
+
+<main class="main-grid">
+  <aside class="card">
+    <div class="list-header">
+      <span>交卷记录列表</span>
+      <span id="listBadge" style="color:var(--academy-blue);">0 份</span>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button type="button" class="btn btn-light" onclick="loadDemoSubmission()">🧪 载入测试记录</button>
-      <button type="button" class="btn btn-navy" onclick="fetchSubmissions()">🔄 刷新云端交卷列表</button>
+    <div id="submissionList">
+      <div class="sub-meta">正在读取云端记录...</div>
     </div>
-  </header>
+  </aside>
 
-  <main class="wrap">
-    <section class="panel">
-      <div class="panel-hd">
-        <span>交卷记录列表（vocab_submissions）</span>
-        <span id="subCountBadge" style="font-size:12px;color:#64748B;">待加载</span>
-      </div>
-      <div id="subListBox" style="max-height:78vh;overflow-y:auto;"></div>
-    </section>
+  <section class="card">
+    <div id="emptyState" class="sub-meta" style="padding:24px 0;text-align:center;">
+      请先在左侧选择一份交卷记录，或点击右上角「刷新云端交卷列表」。
+    </div>
 
-    <section class="panel">
-      <div class="panel-hd">
-        <span id="editorTitle">请先在左侧选择一份学员交卷记录</span>
+    <div id="editorPanel" class="hidden">
+      <div class="editor-head">
+        <div class="editor-title" id="currentStuTitle">正在改判：--</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-blue" onclick="saveReviewToCloud()">💾 保存改判与批注</button>
-          <button type="button" class="btn btn-navy" onclick="previewAndExportReport()">🖼️ 生成 50 词诊断长图</button>
+          <button type="button" class="btn-save" id="btnSaveGrade" onclick="saveCurrentGrade()">💾 保存改判与批注</button>
+          <button type="button" class="btn-img" onclick="exportDiagnosticImage()">🖼️ 生成 50 词诊断长图</button>
         </div>
       </div>
 
-      <div id="editorEmpty" style="padding:48px 20px;text-align:center;color:#64748B;font-size:14px;">
-        👈 点击上方“🧪 载入测试记录”或在左侧选中一条记录，即可逐词改判得分、填写老师手工批注并导出 50 词诊断长图。
-      </div>
-
-      <div id="editorBody" class="hidden" style="padding:16px;">
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;">
-          <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px;">
-            <div style="font-size:11.5px;color:#64748B;">复核总分</div>
-            <div id="edScore" style="font-size:19px;font-weight:900;color:#08182B;">0 / 100</div>
-          </div>
-          <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px;">
-            <div style="font-size:11.5px;color:#64748B;">实测生词率</div>
-            <div id="edUnknownRate" style="font-size:19px;font-weight:900;color:#2C55A0;">0.0%</div>
-          </div>
-          <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px;">
-            <div style="font-size:11.5px;color:#64748B;">3889 底仓预估</div>
-            <div id="edEstVocab" style="font-size:19px;font-weight:900;color:#08182B;">约 0 词</div>
-          </div>
-          <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px;">
-            <div style="font-size:11.5px;color:#64748B;">一词多性得分</div>
-            <div id="edMultiPos" style="font-size:19px;font-weight:900;color:#08182B;">0 词</div>
-          </div>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">复核总分</div>
+          <div class="kpi-val" id="kpiScore">0 / 100</div>
         </div>
-
-        <div style="background:#FFFBEB;border:1px solid #E2C08D;border-radius:12px;padding:12px 14px;margin-bottom:14px;">
-          <div style="font-size:13px;font-weight:900;color:#08182B;margin-bottom:6px;">✍️ 老师手工批注总评（将直接展示在给家长的诊断长图顶部）</div>
-          <textarea id="edTeacherComment" class="comment-box" placeholder="输入老师针对该学员的整体诊断与学习建议..."></textarea>
+        <div class="kpi-card">
+          <div class="kpi-label">实测生词率</div>
+          <div class="kpi-val" id="kpiUnknown">100.0%</div>
         </div>
-
-        <div style="max-height:54vh;overflow-y:auto;border:1px solid #E2E8F0;border-radius:10px;">
-          <table class="grade-tbl">
-            <thead>
-              <tr>
-                <th style="width:40px;">#</th>
-                <th style="width:120px;">词汇</th>
-                <th style="width:52px;">层级</th>
-                <th>学生词性作答</th>
-                <th style="width:132px;">人工改判得分</th>
-                <th style="width:190px;">单题微批注</th>
-              </tr>
-            </thead>
-            <tbody id="edWordsTbody"></tbody>
-          </table>
+        <div class="kpi-card">
+          <div class="kpi-label">3889 底仓预估</div>
+          <div class="kpi-val" id="kpiEst">约 0 词</div>
         </div>
-      </div>
-    </section>
-  </main>
-
-  <div id="teacherReportModal" class="hidden" style="position:fixed;inset:0;background:rgba(8,24,43,0.78);z-index:9999;overflow-y:auto;padding:24px 12px;">
-    <div style="max-width:880px;margin:0 auto;">
-      <div id="reportActionBar" style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#FFFFFF;padding:12px 16px;border-radius:12px;margin-bottom:12px;">
-        <div style="font-size:13.5px;font-weight:800;color:#08182B;">学途卫士 · 诊断报告预览与 50 词全量长图导出</div>
-        <div style="display:flex;gap:8px;">
-          <button type="button" class="btn btn-navy" onclick="exportDiagnosisLongImage()">🖼️ 一键导出诊断长图</button>
-          <button type="button" class="btn btn-light" onclick="document.getElementById('teacherReportModal').classList.add('hidden')">关闭</button>
+        <div class="kpi-card">
+          <div class="kpi-label">得分词数</div>
+          <div class="kpi-val" id="kpiHit">0 / 50 词</div>
         </div>
       </div>
 
-      <article id="reportExportArea" style="width:820px;max-width:100%;margin:0 auto;background:#FFFFFF;border-radius:16px;overflow:hidden;color:#0F172A;">
-        <header style="background:linear-gradient(135deg,#08182B 0%,#11294D 100%);color:#FFFFFF;padding:24px 28px;border-bottom:2px solid #E2C08D;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <div>
-              <div style="display:inline-block;background:rgba(226,192,141,0.16);color:#E2C08D;border:1px solid rgba(226,192,141,0.45);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800;margin-bottom:8px;">
-                学途卫士 · 高中英语多词性词汇量诊断
-              </div>
-              <h2 id="repStudentHeader" style="margin:0;font-size:22px;font-weight:900;"></h2>
-            </div>
-            <div style="text-align:right;font-size:12.5px;color:#E2E8F0;line-height:1.7;">
-              <div id="repMetaTime"></div>
-              <div style="color:#E2C08D;font-weight:800;">状态：教研老师已人工复核</div>
-            </div>
-          </div>
-        </header>
+      <div class="comment-box">
+        <div class="comment-label">✍️ 老师手工批注总评（将直接展示在给家长的诊断长图顶部）</div>
+        <textarea id="teacherCommentInput" class="comment-area" placeholder="输入老师针对该学员的整体诊断与学习建议..."></textarea>
+      </div>
 
-        <div style="padding:24px 28px;">
-          <section style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;">
-            <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:14px;">
-              <div style="font-size:12px;color:#64748B;margin-bottom:4px;">复核得分</div>
-              <div id="repScore" style="font-size:22px;font-weight:900;color:#08182B;"></div>
-            </div>
-            <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:14px;">
-              <div style="font-size:12px;color:#64748B;margin-bottom:4px;">实测生词率</div>
-              <div id="repUnknownRate" style="font-size:22px;font-weight:900;color:#2C55A0;"></div>
-            </div>
-            <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:14px;">
-              <div style="font-size:12px;color:#64748B;margin-bottom:4px;">3889 底仓预估</div>
-              <div id="repEstVocab" style="font-size:22px;font-weight:900;color:#08182B;"></div>
-            </div>
-            <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:14px;">
-              <div style="font-size:12px;color:#64748B;margin-bottom:4px;">一词多性得分词</div>
-              <div id="repMultiPos" style="font-size:22px;font-weight:900;color:#08182B;"></div>
-            </div>
-          </section>
-
-          <section id="repStratificationTip" style="background:#F8FAFC;border-left:4px solid #2C55A0;border-radius:8px;padding:12px 16px;font-size:13px;line-height:1.65;color:#1E293B;margin-bottom:20px;"></section>
-
-          <section style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;">
-            <div style="border:1px solid #E2E8F0;border-radius:12px;padding:14px;">
-              <div style="font-size:13.5px;font-weight:800;color:#08182B;margin-bottom:10px;">四词频层级表现</div>
-              <div id="repTierList" style="display:flex;flex-direction:column;gap:8px;font-size:13px;"></div>
-            </div>
-            <div style="border:1px solid #E2E8F0;border-radius:12px;padding:14px;">
-              <div style="font-size:13.5px;font-weight:800;color:#08182B;margin-bottom:10px;">四词性（n. / adj. / v. / adv.）填答</div>
-              <div id="repPosList" style="display:flex;flex-direction:column;gap:8px;font-size:13px;"></div>
-            </div>
-          </section>
-
-          <section style="background:#FFFBEB;border:1px solid #E2C08D;border-radius:12px;padding:16px 18px;margin-bottom:22px;">
-            <div style="font-size:14px;font-weight:900;color:#08182B;margin-bottom:8px;">✍️ 老师手工批注与学习建议</div>
-            <div id="repTeacherComment" style="font-size:13.5px;line-height:1.75;color:#1E293B;white-space:pre-line;"></div>
-          </section>
-
-          <section>
-            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;">
-              <h3 style="margin:0;font-size:15px;font-weight:900;color:#08182B;">50 词全量作答与改判明细</h3>
-              <span style="font-size:12px;color:#64748B;">共 50 词（完整逐词对照）</span>
-            </div>
-            <table style="width:100%;border-collapse:collapse;font-size:12.5px;line-height:1.45;">
-              <thead>
-                <tr style="background:#08182B;color:#FFFFFF;text-align:left;">
-                  <th style="padding:8px 6px;width:36px;">#</th>
-                  <th style="padding:8px 6px;width:125px;">词汇</th>
-                  <th style="padding:8px 6px;width:48px;">层级</th>
-                  <th style="padding:8px 6px;">学员词性填答</th>
-                  <th style="padding:8px 6px;width:58px;">得分</th>
-                  <th style="padding:8px 6px;width:190px;">单词批注 / 状态</th>
-                </tr>
-              </thead>
-              <tbody id="repWordsTbody"></tbody>
-            </table>
-          </section>
-
-          <footer style="margin-top:20px;padding-top:14px;border-top:1px solid #E2E8F0;display:flex;justify-content:space-between;font-size:11.5px;color:#64748B;">
-            <span>学途卫士 · 专注天津高中5人小组课</span>
-            <span>诊断报告由教研老师人工复核生成</span>
-          </footer>
-        </div>
-      </article>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:44px;">#</th>
+              <th>词汇</th>
+              <th style="width:54px;">梯队</th>
+              <th>学生词性作答</th>
+              <th style="width:155px;">人工改判得分</th>
+              <th style="width:165px;">单题微批注</th>
+            </tr>
+          </thead>
+          <tbody id="wordsTbody"></tbody>
+        </table>
+      </div>
     </div>
-  </div>
+  </section>
+</main>
 
-  <script>
-    const SUPABASE_URL = "https://lgerpdglbsjwzlllyyxm.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_NBhQ-TR8nlGx4A_-VeIYlw_X2IjXc5Z";
-    const WORK_PASSCODE = "xtws2026";
-    const SAMPLE_WORDS = ["speech","omissions","shyness","soon","airport","community","colleagues","parcel","afford","detail","similarity","accuracy","adapt","advocate","ambiguous","apparent","assess","assume","attribute","beneficial","capable","coherent","compensate","component","comprehensive","conceive","concise","consequence","consolidate","constitute","constraint","contemplate","context","contradict","conventional","correspond","crucial","cultivate","curious","debrief","decisive","deduce","deficiency","deliberate","demonstrate","denote","deplete","derive","deteriorate","diminish"];
+<canvas id="diagCanvas" class="hidden"></canvas>
 
-    let submissions = [];
-    let activeIndex = -1;
-    let workingDetails = [];
+<script>
+  const SUPABASE_URL = "https://lgerpdglbsjwzlllyyxm.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_NBhQ-TR8nlGx4A_-VeIYlw_X2IjXc5Z";
 
-    function esc(s) {
-      return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  let submissions = [];
+  let activeIndex = -1;
+
+  function setStatus(msg, type = "") {
+    const box = document.getElementById("statusBox");
+    const txt = document.getElementById("statusText");
+    const cnt = document.getElementById("statusCount");
+    box.className = "status-box" + (type ? " " + type : "");
+    txt.textContent = msg;
+    cnt.textContent = `当前列表 ${submissions.length} 份`;
+    document.getElementById("listBadge").textContent = `${submissions.length} 份`;
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function normalizeRow(raw, isLocalSample = false) {
+    let details = [];
+    const rawDetails = raw.details ?? raw.answers ?? raw.words ?? raw.items ?? [];
+    if (Array.isArray(rawDetails)) {
+      details = rawDetails;
+    } else if (typeof rawDetails === "string") {
+      try {
+        const parsed = JSON.parse(rawDetails);
+        if (Array.isArray(parsed)) details = parsed;
+      } catch (e) {}
     }
 
-    function unlockWork() {
-      const val = document.getElementById("gatePwdInput").value.trim();
-      if (val === WORK_PASSCODE) {
-        document.getElementById("gateOverlay").classList.add("hidden");
-        loadDemoSubmission();
-        fetchSubmissions();
+    const mappedDetails = details.map((d, idx) => {
+      let ansText = d.userAnswer || d.answer_text || d.answer || "";
+      if (!ansText && d.posAnswers && typeof d.posAnswers === "object") {
+        const parts = [];
+        if (d.posAnswers.n) parts.push("n." + d.posAnswers.n);
+        if (d.posAnswers.adj) parts.push("adj." + d.posAnswers.adj);
+        if (d.posAnswers.v) parts.push("v." + d.posAnswers.v);
+        if (d.posAnswers.adv) parts.push("adv." + d.posAnswers.adv);
+        ansText = parts.join("；");
+      }
+      if (!ansText) ansText = "未作答";
+
+      const pts = Number(d.points ?? d.score ?? (d.isCorrect ? 2 : 0)) || 0;
+      return {
+        index: d.index || idx + 1,
+        word: d.word || d.en || `词#${idx + 1}`,
+        tier: Number(d.tier) || 1,
+        ipa: d.ipa || "",
+        stdPosMeaning: d.stdPosMeaning || d.meaning || "",
+        userAnswer: ansText,
+        points: [0, 1, 2].includes(pts) ? pts : 0,
+        teacherNote: d.teacherNote || d.note || ""
+      };
+    });
+
+    return {
+      id: raw.id ?? ("local_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
+      name: raw.student_name || raw.name || "未命名学员",
+      grade: raw.grade || raw.student_grade || "高一",
+      created_at: raw.created_at || new Date().toISOString(),
+      teacher_comment: raw.teacher_comment ?? raw.comment ?? "",
+      reviewed: Boolean(raw.reviewed ?? raw.is_reviewed ?? false),
+      details: mappedDetails,
+      _isLocalSample: isLocalSample
+    };
+  }
+
+  async function fetchCloudSubmissions() {
+    setStatus("正在从 Supabase 拉取 vocab_submissions 交卷列表...", "");
+    try {
+      const endpoint = `${SUPABASE_URL}/rest/v1/vocab_submissions?select=*&order=created_at.desc`;
+      const resp = await fetch(endpoint, {
+        method: "GET",
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": `Bearer ${SUPABASE_KEY}`,
+          "Accept": "application/json"
+        }
+      });
+
+      if (!resp.ok) {
+        const errText = await resp.text();
+        throw new Error(`HTTP ${resp.status}：${errText.slice(0, 140)}`);
+      }
+
+      const data = await resp.json();
+      if (!Array.isArray(data)) {
+        throw new Error("返回数据格式不是数组");
+      }
+
+      submissions = data.map(row => normalizeRow(row, false));
+      renderSubmissionList();
+
+      if (submissions.length > 0) {
+        selectSubmission(0);
+        setStatus(`已成功拉取云端交卷 ${submissions.length} 份（已自动选中最新一份）`, "ok");
       } else {
-        document.getElementById("gateErr").textContent = "口令不正确，请重新输入。";
+        activeIndex = -1;
+        document.getElementById("editorPanel").classList.add("hidden");
+        document.getElementById("emptyState").classList.remove("hidden");
+        setStatus("云端连接成功，但 vocab_submissions 表中目前有 0 条记录", "ok");
+      }
+    } catch (err) {
+      setStatus(`云端拉取失败：${err.message || err}（可先点击右上角「载入测试记录」体验改判与出图）`, "err");
+      if (submissions.length === 0) {
+        loadSampleSubmission(true);
       }
     }
+  }
 
-    function loadDemoSubmission() {
-      submissions = [{
-        id: "DEMO_001",
-        name: "测试学员",
-        grade: "高一",
-        submitted_at: "2026/12/11 23:57:00",
-        score: 0,
-        unknown_rate: 100,
-        est_vocab: 0,
-        payload: {
-          teacherComment: "",
-          details: SAMPLE_WORDS.map((w, i) => ({
-            word: w,
-            tier: (i % 4) + 1,
-            posAnswers: i === 8 ? { n: "细节" } : {},
-            points: 0,
-            maxPoints: 2,
-            teacherNote: ""
-          }))
-        }
-      }];
-      activeIndex = -1;
-      document.getElementById("subCountBadge").textContent = "演示 1 份";
+  function loadSampleSubmission(keepStatus = false) {
+    const sampleWords = ["speech", "omissions", "shyness", "soon", "airport", "community", "colleagues", "parcel", "afford", "detail"];
+    const sampleDetails = sampleWords.map((w, i) => ({
+      index: i + 1,
+      word: w,
+      tier: (i % 4) + 1,
+      ipa: "",
+      stdPosMeaning: "",
+      userAnswer: i === 8 ? "n. 细节" : "未作答",
+      points: 0,
+      teacherNote: ""
+    }));
+    const sample = normalizeRow({
+      id: "sample_001",
+      student_name: "测试学员",
+      grade: "高一",
+      created_at: new Date().toISOString(),
+      teacher_comment: "",
+      reviewed: false,
+      details: sampleDetails
+    }, true);
+
+    const existingIdx = submissions.findIndex(s => s._isLocalSample);
+    if (existingIdx >= 0) {
+      submissions[existingIdx] = sample;
+      selectSubmission(existingIdx);
+    } else {
+      submissions.unshift(sample);
       renderSubmissionList();
       selectSubmission(0);
     }
 
-    async function fetchSubmissions() {
-      const box = document.getElementById("subListBox");
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/vocab_submissions?select=*&order=submitted_at.desc&limit=100`, {
-          headers: {
-            "apikey": SUPABASE_KEY,
-            "Authorization": `Bearer ${SUPABASE_KEY}`
-          }
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const cloudRows = await res.json();
-        if (Array.isArray(cloudRows) && cloudRows.length) {
-          submissions = cloudRows;
-          activeIndex = -1;
-          document.getElementById("subCountBadge").textContent = `云端 ${submissions.length} 份`;
-          renderSubmissionList();
-          selectSubmission(0);
-        }
-      } catch (err) {
-        if (!submissions.length) {
-          box.innerHTML = `<div style="padding:16px;color:#DC2626;font-size:13px;line-height:1.6;">云端暂不可达（${esc(err.message)}），已为你保留本地改判与长图导出功能。</div>`;
-        }
+    if (!keepStatus) {
+      setStatus("已载入本地测试记录（仅用于界面与出图测试，不会覆盖云端真实交卷）", "");
+    }
+  }
+
+  function renderSubmissionList() {
+    const container = document.getElementById("submissionList");
+    document.getElementById("listBadge").textContent = `${submissions.length} 份`;
+
+    if (submissions.length === 0) {
+      container.innerHTML = `<div class="sub-meta">暂无交卷记录</div>`;
+      return;
+    }
+
+    container.innerHTML = "";
+    submissions.forEach((item, idx) => {
+      const div = document.createElement("div");
+      div.className = "sub-item" + (idx === activeIndex ? " active" : "");
+      div.onclick = () => selectSubmission(idx);
+
+      const timeStr = String(item.created_at || "").replace("T", " ").slice(0, 19);
+      const badgeClass = item.reviewed ? "sub-badge done" : "sub-badge";
+      const badgeText = item.reviewed ? "已复核" : "待改判";
+      const totalPts = item.details.reduce((s, d) => s + (Number(d.points) || 0), 0);
+      const maxPts = item.details.length * 2 || 100;
+
+      div.innerHTML = `
+        <div class="sub-name">${escapeHtml(item.name)}（${escapeHtml(item.grade)}）</div>
+        <div class="sub-meta">${escapeHtml(timeStr)} · ${totalPts}/${maxPts}分</div>
+        <span class="${badgeClass}">${badgeText}</span>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  function selectSubmission(idx) {
+    if (idx < 0 || idx >= submissions.length) return;
+    activeIndex = idx;
+    const sub = submissions[activeIndex];
+    renderSubmissionList();
+
+    document.getElementById("emptyState").classList.add("hidden");
+    document.getElementById("editorPanel").classList.remove("hidden");
+    document.getElementById("currentStuTitle").textContent = `正在改判：${sub.name}（${sub.grade}）`;
+    document.getElementById("teacherCommentInput").value = sub.teacher_comment || "";
+
+    renderWordsTable();
+    refreshKpis();
+  }
+
+  function refreshKpis() {
+    const sub = submissions[activeIndex];
+    if (!sub) return;
+    const totalWords = sub.details.length || 50;
+    const maxScore = totalWords * 2;
+    const score = sub.details.reduce((sum, d) => sum + (Number(d.points) || 0), 0);
+    const hitCount = sub.details.filter(d => (Number(d.points) || 0) > 0).length;
+    const unknownCount = totalWords - hitCount;
+    const unknownRate = totalWords > 0 ? ((unknownCount / totalWords) * 100) : 100;
+
+    const tierWeights = { 1: 860, 2: 972, 3: 739, 4: 1318 };
+    let est = 0;
+    for (const t of [1, 2, 3, 4]) {
+      const group = sub.details.filter(d => Number(d.tier) === t);
+      if (group.length > 0) {
+        const gPts = group.reduce((s, d) => s + (Number(d.points) || 0), 0);
+        est += tierWeights[t] * (gPts / (group.length * 2));
+      } else {
+        est += tierWeights[t] * (score / maxScore);
       }
     }
 
-    function renderSubmissionList() {
-      const box = document.getElementById("subListBox");
-      if (!submissions.length) {
-        box.innerHTML = `<div style="padding:20px;color:#64748B;font-size:13px;">暂无记录，请点击“🧪 载入测试记录”。</div>`;
-        return;
-      }
-      box.innerHTML = submissions.map((row, idx) => {
-        const parsed = parsePayload(row);
-        const reviewed = Boolean(parsed.teacherComment || row.score > 0);
-        return `<div class="sub-item ${idx === activeIndex ? "active" : ""}" onclick="selectSubmission(${idx})">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-            <strong style="color:#08182B;font-size:14px;">${esc(row.name || "未命名")}（${esc(row.grade || "-")}）</strong>
-            <span style="font-size:11.5px;padding:2px 8px;border-radius:999px;font-weight:800;background:${reviewed ? "#DCFCE7" : "#FEF3C7"};color:${reviewed ? "#15803D" : "#B45309"};">
-              ${reviewed ? `${row.score}分` : "待改判"}
-            </span>
-          </div>
-          <div style="font-size:12px;color:#64748B;">${esc(row.submitted_at || "")}</div>
-        </div>`;
-      }).join("");
-    }
+    document.getElementById("kpiScore").textContent = `${score} / ${maxScore}`;
+    document.getElementById("kpiUnknown").textContent = `${unknownRate.toFixed(1)}%`;
+    document.getElementById("kpiEst").textContent = `约 ${Math.round(est)} 词`;
+    document.getElementById("kpiHit").textContent = `${hitCount} / ${totalWords} 词`;
+  }
 
-    function parsePayload(row) {
-      if (!row || !row.payload) return {};
-      if (typeof row.payload === "string") {
-        try { return JSON.parse(row.payload); } catch { return {}; }
-      }
-      return row.payload;
-    }
+  function renderWordsTable() {
+    const sub = submissions[activeIndex];
+    const tbody = document.getElementById("wordsTbody");
+    tbody.innerHTML = "";
 
-    function selectSubmission(idx) {
-      activeIndex = idx;
+    sub.details.forEach((d, wIdx) => {
+      const tr = document.createElement("tr");
+      const pts = Number(d.points) || 0;
+      const isUnanswered = !d.userAnswer || d.userAnswer === "未作答";
+
+      tr.innerHTML = `
+        <td>${d.index || (wIdx + 1)}</td>
+        <td><strong>${escapeHtml(d.word)}</strong></td>
+        <td>第${d.tier || 1}梯</td>
+        <td style="${isUnanswered ? "color:#DC2626;font-weight:700;" : "color:#1E293B;font-weight:600;"}">${escapeHtml(d.userAnswer)}</td>
+        <td>
+          <button type="button" class="pts-btn ${pts === 0 ? "active-0" : ""}" onclick="setWordScore(${wIdx}, 0)">0分</button>
+          <button type="button" class="pts-btn ${pts === 1 ? "active-1" : ""}" onclick="setWordScore(${wIdx}, 1)">1分</button>
+          <button type="button" class="pts-btn ${pts === 2 ? "active-2" : ""}" onclick="setWordScore(${wIdx}, 2)">2分</button>
+        </td>
+        <td>
+          <input type="text" class="note-input" value="${escapeHtml(d.teacherNote)}" placeholder="可写微批注"
+            oninput="setWordNote(${wIdx}, this.value)" />
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function setWordScore(wIdx, pts) {
+    const sub = submissions[activeIndex];
+    if (!sub || !sub.details[wIdx]) return;
+    sub.details[wIdx].points = pts;
+    renderWordsTable();
+    refreshKpis();
+  }
+
+  function setWordNote(wIdx, val) {
+    const sub = submissions[activeIndex];
+    if (!sub || !sub.details[wIdx]) return;
+    sub.details[wIdx].teacherNote = val;
+  }
+
+  async function saveCurrentGrade() {
+    const sub = submissions[activeIndex];
+    if (!sub) return;
+
+    sub.teacher_comment = document.getElementById("teacherCommentInput").value.trim();
+    sub.reviewed = true;
+    const totalScore = sub.details.reduce((s, d) => s + (Number(d.points) || 0), 0);
+
+    if (sub._isLocalSample) {
       renderSubmissionList();
-      const row = submissions[idx];
-      const payload = parsePayload(row);
-      const rawList = Array.isArray(payload.details) ? payload.details : (Array.isArray(row.details) ? row.details : []);
+      setStatus(`测试记录已保存本地改判（${totalScore} 分）`, "ok");
+      return;
+    }
 
-      workingDetails = Array.from({ length: 50 }, (_, i) => {
-        const d = rawList[i] || {};
-        const pos = d.posAnswers || d.pos_answers || {};
-        return {
-          word: d.word || SAMPLE_WORDS[i] || `word_${i + 1}`,
-          tier: Number(d.tier) || ((i % 4) + 1),
-          posAnswers: { n: pos.n || "", adj: pos.adj || "", v: pos.v || "", adv: pos.adv || "" },
-          points: Number(d.points ?? 0) || 0,
-          maxPoints: Number(d.maxPoints ?? 2) || 2,
-          teacherNote: d.teacherNote || ""
-        };
+    setStatus(`正在保存 ${sub.name} 的改判结果到云端...`, "");
+    try {
+      const url = `${SUPABASE_URL}/rest/v1/vocab_submissions?id=eq.${encodeURIComponent(sub.id)}`;
+      const resp = await fetch(url, {
+        method: "PATCH",
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": `Bearer ${SUPABASE_KEY}`,
+          "Content-Type": "application/json",
+          "Prefer": "return=representation"
+        },
+        body: JSON.stringify({
+          details: sub.details,
+          teacher_comment: sub.teacher_comment,
+          reviewed: true,
+          reviewed_score: totalScore
+        })
       });
 
-      document.getElementById("editorEmpty").classList.add("hidden");
-      document.getElementById("editorBody").classList.remove("hidden");
-      document.getElementById("editorTitle").textContent = `正在改判：${row.name || "学员"}（${row.grade || "-"}）`;
-      document.getElementById("edTeacherComment").value = payload.teacherComment || "";
-
-      renderGradingTable();
-      recalcStats();
-    }
-
-    function renderGradingTable() {
-      const tbody = document.getElementById("edWordsTbody");
-      tbody.innerHTML = workingDetails.map((item, i) => {
-        const p = item.posAnswers;
-        const ansParts = [];
-        if (p.n) ansParts.push(`n.: ${p.n}`);
-        if (p.adj) ansParts.push(`adj.: ${p.adj}`);
-        if (p.v) ansParts.push(`v.: ${p.v}`);
-        if (p.adv) ansParts.push(`adv.: ${p.adv}`);
-        const ansHtml = ansParts.length ? esc(ansParts.join("；")) : `<span style="color:#DC2626;">未作答</span>`;
-        return `<tr>
-          <td style="color:#64748B;font-weight:700;">${i + 1}</td>
-          <td style="font-weight:800;color:#08182B;">${esc(item.word)}</td>
-          <td>${item.tier}</td>
-          <td>${ansHtml}</td>
-          <td>
-            <button type="button" class="pts-btn ${item.points === 0 ? "on" : ""}" onclick="setWordPts(${i},0)">0分</button>
-            <button type="button" class="pts-btn ${item.points === 1 ? "on" : ""}" onclick="setWordPts(${i},1)">1分</button>
-            <button type="button" class="pts-btn ${item.points === 2 ? "on" : ""}" onclick="setWordPts(${i},2)">2分</button>
-          </td>
-          <td><input class="note-inp" value="${esc(item.teacherNote)}" placeholder="可写微批注" oninput="workingDetails[${i}].teacherNote=this.value" /></td>
-        </tr>`;
-      }).join("");
-    }
-
-    function setWordPts(i, pts) {
-      workingDetails[i].points = pts;
-      renderGradingTable();
-      recalcStats();
-    }
-
-    function recalcStats() {
-      const total = 50;
-      const score = workingDetails.reduce((s, x) => s + x.points, 0);
-      const unknownCount = workingDetails.filter(x => x.points <= 0).length;
-      const unknownRate = (unknownCount / total) * 100;
-
-      const tierCounts = { 1: 860, 2: 972, 3: 739, 4: 1318 };
-      let weightedKnown = 0;
-      const tierBreakdown = {};
-      for (const t of [1, 2, 3, 4]) {
-        const items = workingDetails.filter(x => x.tier === t);
-        const pts = items.reduce((s, x) => s + x.points, 0);
-        const maxPts = items.length * 2;
-        weightedKnown += tierCounts[t] * (maxPts > 0 ? pts / maxPts : 0);
-        tierBreakdown[t] = { ok: items.filter(x => x.points > 0).length, total: items.length, pts, maxPts };
+      if (!resp.ok) {
+        const errTxt = await resp.text();
+        throw new Error(`HTTP ${resp.status}：${errTxt.slice(0, 120)}`);
       }
 
-      const posStats = {
-        n: workingDetails.filter(x => x.posAnswers.n).length,
-        adj: workingDetails.filter(x => x.posAnswers.adj).length,
-        v: workingDetails.filter(x => x.posAnswers.v).length,
-        adv: workingDetails.filter(x => x.posAnswers.adv).length,
-        multiPos: workingDetails.filter(x => {
-          const filled = [x.posAnswers.n, x.posAnswers.adj, x.posAnswers.v, x.posAnswers.adv].filter(Boolean).length;
-          return filled >= 2 && x.points > 0;
-        }).length
-      };
-
-      const estVocab = Math.round(weightedKnown);
-      document.getElementById("edScore").textContent = `${score} / 100`;
-      document.getElementById("edUnknownRate").textContent = `${unknownRate.toFixed(1)}%`;
-      document.getElementById("edEstVocab").textContent = `约 ${estVocab} 词`;
-      document.getElementById("edMultiPos").textContent = `${posStats.multiPos} 词`;
-
-      return { score, maxScore: 100, unknownRate, estVocab, tierBreakdown, posStats };
-    }
-
-    async function saveReviewToCloud() {
-      if (activeIndex < 0) return;
-      const row = submissions[activeIndex];
-      const stats = recalcStats();
-      const teacherComment = document.getElementById("edTeacherComment").value.trim();
-      const oldPayload = parsePayload(row);
-      const newPayload = { ...oldPayload, details: workingDetails, teacherComment, tierBreakdown: stats.tierBreakdown, posStats: stats.posStats };
-
-      row.score = stats.score;
-      row.unknown_rate = Number(stats.unknownRate.toFixed(1));
-      row.est_vocab = stats.estVocab;
-      row.payload = newPayload;
       renderSubmissionList();
-
-      if (String(row.id || "").startsWith("DEMO_")) {
-        alert("演示记录改判与批注已更新，可直接点“生成 50 词诊断长图”导出！");
-        return;
-      }
-
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/vocab_submissions?id=eq.${encodeURIComponent(row.id)}`, {
-          method: "PATCH",
-          headers: {
-            "apikey": SUPABASE_KEY,
-            "Authorization": `Bearer ${SUPABASE_KEY}`,
-            "Content-Type": "application/json",
-            "Prefer": "return=representation"
-          },
-          body: JSON.stringify({
-            score: stats.score,
-            unknown_rate: Number(stats.unknownRate.toFixed(1)),
-            est_vocab: stats.estVocab,
-            payload: newPayload
-          })
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        alert("改判得分与手工批注已保存到云端！");
-      } catch (err) {
-        alert("云端当前暂不可达（" + err.message + "），但改判与批注已保留在当前页面，可直接导出 50 词诊断长图。");
-      }
+      setStatus(`已保存 ${sub.name} 的改判与批注（复核总分 ${totalScore} 分）`, "ok");
+    } catch (err) {
+      renderSubmissionList();
+      setStatus(`云端保存失败（已暂存当前页面）：${err.message || err}`, "err");
     }
+  }
 
-    function previewAndExportReport() {
-      if (activeIndex < 0) return;
-      const row = submissions[activeIndex];
-      const stats = recalcStats();
-      const teacherComment = document.getElementById("edTeacherComment").value.trim() || "教研老师已人工复核作答，建议结合薄弱词频层进行核心意象与句块拆解巩固。";
+  function exportDiagnosticImage() {
+    const sub = submissions[activeIndex];
+    if (!sub) return;
+    sub.teacher_comment = document.getElementById("teacherCommentInput").value.trim();
 
-      document.getElementById("teacherReportModal").classList.remove("hidden");
-      document.getElementById("repStudentHeader").textContent = `${row.name || "学员"}（${row.grade || "-"}）· 词汇诊断报告`;
-      document.getElementById("repMetaTime").textContent = `提交时间：${row.submitted_at || "-"}`;
-      document.getElementById("repScore").textContent = `${stats.score} / 100`;
-      document.getElementById("repUnknownRate").textContent = `${stats.unknownRate.toFixed(1)}%`;
-      document.getElementById("repEstVocab").textContent = `约 ${stats.estVocab} 词`;
-      document.getElementById("repMultiPos").textContent = `${stats.posStats.multiPos} 词`;
-      document.getElementById("repTeacherComment").textContent = teacherComment;
+    const rows = sub.details.length > 0 ? sub.details : [{ index: 1, word: "--", tier: 1, userAnswer: "无明细", points: 0, teacherNote: "" }];
+    const totalWords = rows.length;
+    const maxScore = totalWords * 2;
+    const score = rows.reduce((s, d) => s + (Number(d.points) || 0), 0);
+    const hitCount = rows.filter(d => (Number(d.points) || 0) > 0).length;
+    const unknownRate = totalWords > 0 ? (((totalWords - hitCount) / totalWords) * 100).toFixed(1) : "100.0";
 
-      const r = stats.unknownRate;
-      document.getElementById("repStratificationTip").textContent = r <= 2
-        ? `当前实测生词率 ${r.toFixed(1)}%（≤ 2% 阈值）：词汇底子较扎实，适合直接进入原版精读、长难句句块切分与多词性精准辨析。`
-        : (r <= 5
-          ? `当前实测生词率 ${r.toFixed(1)}%（2%～5% 阈值）：处于中高阶过渡区间，建议结合高频词核心意象与短语空间逻辑巩固薄弱词性。`
-          : `当前实测生词率 ${r.toFixed(1)}%（> 5% 阈值）：生词密度偏高，建议先按生词率分层抓核心意象与基础词性搭配，配合句块拆分稳步降生词率。`);
+    const width = 960;
+    const headerH = 210;
+    const rowH = 44;
+    const height = headerH + rows.length * rowH + 50;
 
-      const tierNames = { 1: "第 1 词频层", 2: "第 2 词频层", 3: "第 3 词频层", 4: "第 4 词频层" };
-      document.getElementById("repTierList").innerHTML = [1, 2, 3, 4].map(t => {
-        const b = stats.tierBreakdown[t];
-        return `<div style="display:flex;justify-content:space-between;background:#F8FAFC;padding:6px 10px;border-radius:6px;"><span style="font-weight:700;color:#08182B;">${tierNames[t]}</span><span style="color:#475569;">掌握 ${b.ok}/${b.total} 词 · ${b.pts}/${b.maxPts} 分</span></div>`;
-      }).join("");
+    const canvas = document.getElementById("diagCanvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
 
-      document.getElementById("repPosList").innerHTML = [["n","名词 (n.) 填答"],["adj","形容词 (adj.) 填答"],["v","动词 (v.) 填答"],["adv","副词 (adv.) 填答"]].map(([k, l]) =>
-        `<div style="display:flex;justify-content:space-between;background:#F8FAFC;padding:6px 10px;border-radius:6px;"><span style="font-weight:700;color:#08182B;">${l}</span><span style="color:#2C55A0;font-weight:800;">${stats.posStats[k]} 词</span></div>`
-      ).join("");
+    ctx.fillStyle = "#F4F6FA";
+    ctx.fillRect(0, 0, width, height);
 
-      document.getElementById("repWordsTbody").innerHTML = workingDetails.map((w, idx) => {
-        const p = w.posAnswers;
-        const parts = [];
-        if (p.n) parts.push(`n.: ${p.n}`);
-        if (p.adj) parts.push(`adj.: ${p.adj}`);
-        if (p.v) parts.push(`v.: ${p.v}`);
-        if (p.adv) parts.push(`adv.: ${p.adv}`);
-        const ansText = parts.length ? parts.join("；") : "未作答";
-        const isFull = w.points >= 2;
-        const rowBg = isFull ? (idx % 2 === 0 ? "#FFFFFF" : "#F8FAFC") : "#FFF7ED";
-        const scoreColor = isFull ? "#15803D" : (w.points > 0 ? "#B45309" : "#DC2626");
-        const note = w.teacherNote || (isFull ? "已掌握" : (w.points > 0 ? "部分得分" : "重点关注"));
-        return `<tr style="background:${rowBg};border-bottom:1px solid #E2E8F0;"><td style="padding:6px;color:#64748B;font-weight:700;">${idx + 1}</td><td style="padding:6px;font-weight:800;color:#08182B;">${esc(w.word)}</td><td style="padding:6px;color:#475569;">${w.tier}</td><td style="padding:6px;color:#1E293B;word-break:break-word;">${esc(ansText)}</td><td style="padding:6px;font-weight:800;color:${scoreColor};white-space:nowrap;">${w.points} / 2</td><td style="padding:6px;color:#475569;word-break:break-word;">${esc(note)}</td></tr>`;
-      }).join("");
-    }
+    ctx.fillStyle = "#08182B";
+    ctx.fillRect(0, 0, width, 148);
 
-    async function exportDiagnosisLongImage() {
-      const target = document.getElementById("reportExportArea");
-      const actionBar = document.getElementById("reportActionBar");
-      if (!target || typeof html2canvas !== "function") return;
-      if (actionBar) actionBar.style.visibility = "hidden";
-      try {
-        const canvas = await html2canvas(target, { scale: 1.5, useCORS: true, backgroundColor: "#FFFFFF" });
-        const link = document.createElement("a");
-        const name = (activeIndex >= 0 && submissions[activeIndex].name) ? submissions[activeIndex].name : "学员";
-        link.href = canvas.toDataURL("image/png");
-        link.download = `学途卫士_${name}_50词诊断长图.png`;
-        link.click();
-      } finally {
-        if (actionBar) actionBar.style.visibility = "visible";
-      }
-    }
-  </script>
+    ctx.fillStyle = "#E2C08D";
+    ctx.font = "bold 20px sans-serif";
+    ctx.fillText(`学途卫士 · 高中英语词汇测评诊断报告（${sub.name} · ${sub.grade}）`, 28, 42);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 16px sans-serif";
+    ctx.fillText(`复核得分：${score} / ${maxScore} 分    实测生词率：${unknownRate}%    得分词数：${hitCount} / ${totalWords}`, 28, 78);
+
+    ctx.fillStyle = "#E2C08D";
+    ctx.font = "13.5px sans-serif";
+    const commentLine = sub.teacher_comment ? `老师批注：${sub.teacher_comment}` : "老师批注：（未填写总评）";
+    ctx.fillText(commentLine.slice(0, 62), 28, 114);
+
+    let y = 168;
+    rows.forEach((d, idx) => {
+      const pts = Number(d.points) || 0;
+      ctx.fillStyle = idx % 2 === 0 ? "#FFFFFF" : "#F8FAFC";
+      ctx.fillRect(28, y, width - 56, rowH - 4);
+
+      ctx.fillStyle = "#08182B";
+      ctx.font = "bold 13.5px sans-serif";
+      ctx.fillText(`${d.index || idx + 1}. ${d.word} (第${d.tier || 1}梯)`, 40, y + 23);
+
+      ctx.fillStyle = "#334155";
+      ctx.font = "13px sans-serif";
+      ctx.fillText(`作答：${d.userAnswer || "未作答"}`, 290, y + 23);
+
+      ctx.fillStyle = pts === 2 ? "#059669" : (pts === 1 ? "#D97706" : "#DC2626");
+      ctx.font = "bold 13.5px sans-serif";
+      ctx.fillText(`${pts}分`, 630, y + 23);
+
+      ctx.fillStyle = "#64748B";
+      ctx.font = "12.5px sans-serif";
+      ctx.fillText(d.teacherNote ? `批注：${d.teacherNote}` : "", 700, y + 23);
+
+      y += rowH;
+    });
+
+    const link = document.createElement("a");
+    link.download = `学途卫士诊断长图_${sub.name}_${score}分.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    fetchCloudSubmissions();
+  });
+</script>
 </body>
 </html>
