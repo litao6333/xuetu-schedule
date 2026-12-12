@@ -349,10 +349,11 @@
 
   const LEVELS = Array.from({ length: 40 }, (_, idx) => {
     const num = idx + 1;
+    const code = String(num).padStart(4, '0');
     return {
       num,
-      title: `长难句${String(num).padStart(4, '0')}`,
-      file: `代码${num}号.html`,
+      title: `长难句${code}`,
+      file: `cnj${code}.html`,
       desc: "2008-2026天津高考真题 · 5句精练"
     };
   });
@@ -455,3 +456,6 @@
 </script>
 </body>
 </html>
+```[cite: 14]
+
+保存后等约 1 分钟，打开 `[https://work.xtwsedu.com/student.html](https://work.xtwsedu.com/student.html)` 刷新，点“长难句0001”的“进入闯关 →”，看地址栏是不是变成 `[work.xtwsedu.com/cnj0001.html](https://work.xtwsedu.com/cnj0001.html)` 并顺利进页面了？
